@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import { visibleArticles, slugify } from '@/lib/articles';
+const articles = visibleArticles(await getCollection('articles'));
+const tags = Object.entries(articles.reduce<Record<string, number>>((acc, article) => {
+  article.data.tags.forEach((tag) => acc[tag] = (acc[tag] ?? 0) + 1);
+  return acc;
+}, {})).sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title="Теги" description="Теги материалов Papper.">
+  <PageIntro eyebrow="Указатель" title="Технологии и прочие улики" text="Если нужна конкретная модель, фреймворк или железка — искать проще здесь." />
+  <section class="shell tag-cloud">
+    {tags.map(([tag, count]) => <a href={`/tags/${slugify(tag)}/`}><strong>#{tag}</strong><span>{count}</span></a>)}
+  </section>
+</BaseLayout>

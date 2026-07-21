@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import { articleHref, visibleArticles } from '@/lib/articles';
+const articles = visibleArticles(await getCollection('articles'));
+const searchIndex = articles.map((article) => ({
+  title: article.data.title,
+  description: article.data.description,
+  category: article.data.category,
+  tags: article.data.tags,
+  href: articleHref(article),
+}));
+---
+
+<BaseLayout title="Поиск" description="Поиск по материалам Papper.">
+  <PageIntro eyebrow="Поиск" title="Где-то я это уже ломал" text="Ищу по заголовкам, описаниям, категориям и тегам. Всё происходит прямо в браузере." />
+  <section class="search-page shell">
+    <label for="search">Запрос</label>
+    <div class="search-box"><input id="search" type="search" placeholder="Например: Codex, Docker или LLM" autocomplete="off" autofocus /><span>⌘ K</span></div>
+    <p class="search-status" data-status>Начните печатать — покажу подходящие материалы.</p>
+    <div class="search-results" data-results></div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ searchIndex }}>
+  const input = document.querySelector('#search');
+  const results = document.querySelector('[data-results]');
+  const status = document.querySelector('[data-status]');
+
+  const render = (items) => {
+    results.replaceChildren();
+    items.forEach((item) => {
+      const link = document.createElement('a');
+      link.href = item.href;
+      const meta = document.createElement('span');
+      meta.textContent = `${item.category} · ${item.tags.map((tag) => `#${tag}`).join(' ')}`;
+      const title = document.createElement('strong');
+      title.textContent = item.title;
+      const description = document.createElement('p');
+      description.textContent = item.description;
+      const arrow = document.createElement('b');
+      arrow.textContent = '↗';
+      link.append(meta, title, description, arrow);
+      results.append(link);
+    });
+  };
+
+  const search = () => {
+    const query = input.value.trim().toLocaleLowerCase('ru-RU');
+    if (!query) {
+      results.replaceChildren();
+      status.textContent = 'Начните печатать — покажу подходящие материалы.';
+      return;
+    }
+    const tokens = query.split(/\s+/);
+    const matches = searchIndex.filter((item) => {
+      const haystack = [item.title, item.description, item.category, ...item.tags].join(' ').toLocaleLowerCase('ru-RU');
+      return tokens.every((token) => haystack.includes(token));
+    });
+    status.textContent = matches.length ? `Нашлось: ${matches.length}` : 'Ничего. Возможно, я ещё не успел это сломать.';
+    render(matches);
+  };
+
+  input.addEventListener('input', search);
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      input.focus();
+    }
+  });
+</script>

@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import { visibleArticles, slugify } from '@/lib/articles';
+
+export async function getStaticPaths() {
+  const articles = visibleArticles(await getCollection('articles'));
+  const tags = [...new Set(articles.flatMap((article) => article.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag: slugify(tag) },
+    props: { tag, articles: articles.filter((article) => article.data.tags.includes(tag)) },
+  }));
+}
+const { tag, articles } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`Материалы Papper с тегом ${tag}.`}>
+  <PageIntro eyebrow="Тег" title={`#${tag}`} text={`${articles.length} материал${articles.length === 1 ? '' : 'а'} по теме.`} />
+  <section class="shell listing-section"><div class="article-grid">{articles.map((article) => <ArticleCard article={article} />)}</div></section>
+</BaseLayout>

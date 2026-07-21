@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import { visibleArticles } from '@/lib/articles';
+const articles = visibleArticles(await getCollection('articles'));
+---
+
+<BaseLayout title="Все материалы" description="Статьи, гайды и интерактивные эксперименты Papper.">
+  <PageIntro eyebrow={`${articles.length} материалов`} title="Всё, что пережило первый запуск" text="Разборы разработки, ИИ, инфраструктуры и маленькие работающие штуки. Сначала проверяю сам, потом показываю." />
+  <section class="shell listing-section">
+    <div class="article-grid">{articles.map((article, index) => <ArticleCard article={article} large={index === 0} />)}</div>
+  </section>
+</BaseLayout>

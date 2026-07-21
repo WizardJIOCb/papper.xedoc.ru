@@ -1,0 +1,89 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { articleHref, articleSlug, formatDate, readingTime, slugify, visibleArticles } from '@/lib/articles';
+
+export async function getStaticPaths() {
+  const articles = visibleArticles(await getCollection('articles'));
+  return articles.map((article) => ({ params: { slug: articleSlug(article) }, props: { article, articles } }));
+}
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+  articles: CollectionEntry<'articles'>[];
+}
+
+const { article, articles } = Astro.props;
+const { Content, headings } = await render(article);
+const related = articles
+  .filter((candidate) => candidate.id !== article.id)
+  .map((candidate) => ({
+    article: candidate,
+    matches: candidate.data.tags.filter((tag) => article.data.tags.includes(tag)).length + (candidate.data.category === article.data.category ? 2 : 0),
+  }))
+  .sort((a, b) => b.matches - a.matches)
+  .slice(0, 2)
+  .map(({ article }) => article);
+const kindLabels = { article: 'Статья', guide: 'Гайд', experiment: 'Эксперимент' };
+---
+
+<BaseLayout title={article.data.title} description={article.data.description} image={article.data.cover} type="article">
+  <article class="article-page" style={`--article-accent:${article.data.accent}`}>
+    <header class="article-hero shell">
+      <div class="article-hero__meta">
+        <span class="eyebrow">{kindLabels[article.data.kind]}</span>
+        <a href={`/categories/${slugify(article.data.category)}/`}>{article.data.category}</a>
+      </div>
+      <h1>{article.data.title}</h1>
+      <p class="article-hero__lead">{article.data.description}</p>
+      <div class="article-hero__footer">
+        <span>{formatDate(article.data.publishedAt)}</span>
+        <span>{readingTime(article.body)} минут чтения</span>
+        {article.data.updatedAt && <span>Обновлено {formatDate(article.data.updatedAt)}</span>}
+      </div>
+    </header>
+
+    <div class="article-layout shell">
+      <aside class="article-aside">
+        {headings.length > 1 && (
+          <nav aria-label="Содержание">
+            <strong>На странице</strong>
+            {headings.filter((heading) => heading.depth <= 3).map((heading) => <a class:list={{ nested: heading.depth === 3 }} href={`#${heading.slug}`}>{heading.text}</a>)}
+          </nav>
+        )}
+        <div class="article-share"><span>Поделиться</span><a href={`https://t.me/share/url?url=${encodeURIComponent(Astro.url.href)}&text=${encodeURIComponent(article.data.title)}`} target="_blank" rel="noreferrer">Telegram ↗</a></div>
+      </aside>
+
+      <div class="article-content">
+        <Content />
+
+        {article.data.demo && (
+          <section class="demo-block" id="demo">
+            <div class="demo-block__bar">
+              <div><span></span><span></span><span></span></div>
+              <strong>Живой эксперимент</strong>
+              <a href={article.data.demo.url} target="_blank">На весь экран ↗</a>
+            </div>
+            {article.data.demo.type === 'embed' ? (
+              <iframe src={article.data.demo.url} title={article.data.demo.label} loading="lazy" allow="clipboard-write" sandbox="allow-scripts allow-same-origin"></iframe>
+            ) : (
+              <a class="demo-block__link" href={article.data.demo.url} target="_blank">{article.data.demo.label} ↗</a>
+            )}
+            {article.data.demo.source && <a class="demo-block__source" href={article.data.demo.source} target="_blank" rel="noreferrer">Исходный код ↗</a>}
+          </section>
+        )}
+
+        <div class="article-tags">
+          {article.data.tags.map((tag) => <a href={`/tags/${slugify(tag)}/`}>#{tag}</a>)}
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="related shell">
+      <div class="section-heading"><h2>Дальше по следам</h2></div>
+      {related.map((item) => <a href={articleHref(item)}><span>{item.data.category}</span><strong>{item.data.title}</strong><b>↗</b></a>)}
+    </section>
+  )}
+</BaseLayout>

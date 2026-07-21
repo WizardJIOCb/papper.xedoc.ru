@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Latency Lab</title>
+  <style>
+    :root { --bg:#11120e; --panel:#1b1d17; --line:#34362d; --text:#f3f0e7; --muted:#94988a; --acid:#d7ff3f; --coral:#ff7058; --blue:#8eb9ff; font-family:Inter,ui-sans-serif,system-ui,sans-serif; color-scheme:dark; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--text); background:var(--bg); }
+    button,input { font:inherit; }
+    .app { max-width:1200px; margin:auto; padding:30px; }
+    header { display:flex; justify-content:space-between; gap:24px; align-items:end; margin-bottom:26px; }
+    .kicker { color:var(--acid); font-size:11px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    h1 { max-width:650px; margin:6px 0 0; font-family:Georgia,serif; font-size:clamp(30px,5vw,58px); font-weight:400; line-height:.95; letter-spacing:-.045em; }
+    header p { max-width:330px; margin:0; color:var(--muted); font-size:13px; }
+    .presets { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px; }
+    .presets button { padding:7px 11px; border:1px solid var(--line); border-radius:100px; color:var(--muted); background:transparent; cursor:pointer; font-size:11px; }
+    .presets button:hover,.presets button.active { color:#11120e; border-color:var(--acid); background:var(--acid); }
+    .grid { display:grid; grid-template-columns:minmax(330px,.85fr) minmax(400px,1.15fr); gap:14px; }
+    .panel { border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .controls { padding:20px; }
+    .control { display:grid; grid-template-columns:1fr 80px; gap:8px 16px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+    .control:last-child { border-bottom:0; }
+    .control label { font-size:13px; font-weight:650; }
+    .control small { display:block; margin-top:2px; color:var(--muted); font-size:10px; font-weight:400; }
+    .control output { justify-self:end; min-width:64px; padding:5px 7px; border-radius:5px; color:var(--acid); background:#10110d; font-family:ui-monospace,monospace; font-size:11px; text-align:right; }
+    input[type="range"] { grid-column:1/-1; width:100%; height:4px; border-radius:4px; appearance:none; background:var(--line); outline:0; }
+    input[type="range"]::-webkit-slider-thumb { width:16px; height:16px; border:3px solid var(--panel); border-radius:50%; appearance:none; background:var(--acid); box-shadow:0 0 0 1px var(--acid); cursor:pointer; }
+    .result { min-height:100%; display:flex; flex-direction:column; padding:24px; overflow:hidden; }
+    .total-row { display:flex; justify-content:space-between; align-items:start; gap:20px; padding-bottom:22px; }
+    .total-row span { color:var(--muted); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+    .total { margin-top:4px; font-family:Georgia,serif; font-size:clamp(58px,9vw,104px); line-height:.9; letter-spacing:-.06em; }
+    .grade { width:72px; height:72px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; color:var(--acid); font-size:12px; font-weight:800; text-align:center; }
+    .timeline { display:flex; width:100%; height:68px; margin:18px 0 26px; overflow:hidden; border-radius:7px; background:#0d0e0b; }
+    .segment { min-width:2px; display:flex; align-items:flex-end; padding:7px; transition:width .3s ease; }
+    .segment span { overflow:hidden; color:#10110d; font-size:9px; font-weight:800; white-space:nowrap; }
+    .model { background:var(--acid); }
+    .tools { background:var(--coral); }
+    .network { background:var(--blue); }
+    .breakdown { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .metric { padding:13px; border:1px solid var(--line); border-radius:8px; }
+    .metric i { display:block; width:8px; height:8px; margin-bottom:14px; border-radius:50%; background:var(--dot); }
+    .metric span { color:var(--muted); font-size:10px; text-transform:uppercase; }
+    .metric strong { display:block; margin-top:3px; font-size:20px; }
+    .note { margin-top:auto; padding-top:24px; }
+    .note strong { display:block; margin-bottom:7px; font-size:12px; }
+    .note p { margin:0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .actions { display:flex; justify-content:space-between; align-items:center; margin-top:16px; }
+    .actions button { padding:0; border:0; color:var(--muted); background:none; cursor:pointer; font-size:11px; text-decoration:underline; text-underline-offset:3px; }
+    .actions button:hover { color:var(--text); }
+    .copied { color:var(--acid); font-size:10px; opacity:0; transition:opacity .2s; }
+    .copied.show { opacity:1; }
+    @media (max-width:760px) { .app{padding:18px} header{align-items:start;flex-direction:column} .grid{grid-template-columns:1fr} .result{min-height:540px} }
+    @media (max-width:420px) { .app{padding:12px} .controls,.result{padding:16px} .breakdown{grid-template-columns:1fr} .timeline{height:54px} }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div><span class="kicker">Papper / interactive lab</span><h1>Бюджет задержки AI-агента</h1></div>
+      <p>Прикидка для одного запуска. Меняйте параметры и смотрите, какая часть пайплайна съедает время.</p>
+    </header>
+
+    <div class="presets" aria-label="Готовые сценарии">
+      <button type="button" data-preset="chat">Простой чат</button>
+      <button type="button" data-preset="rag">RAG + поиск</button>
+      <button type="button" data-preset="agent" class="active">Многошаговый агент</button>
+      <button type="button" data-preset="slow">Медленный API :D</button>
+    </div>
+
+    <div class="grid">
+      <section class="panel controls" aria-label="Параметры">
+        <div class="control"><label for="ttft">Первый токен<small>Подготовка контекста моделью</small></label><output data-out="ttft"></output><input id="ttft" data-key="ttft" type="range" min="100" max="4000" step="50" /></div>
+        <div class="control"><label for="speed">Скорость модели<small>Выходных токенов в секунду</small></label><output data-out="speed"></output><input id="speed" data-key="speed" type="range" min="5" max="180" step="1" /></div>
+        <div class="control"><label for="tokens">Ответ за проход<small>Средняя длина решения модели</small></label><output data-out="tokens"></output><input id="tokens" data-key="tokens" type="range" min="40" max="1400" step="20" /></div>
+        <div class="control"><label for="rounds">Проходы модели<small>Планирование и анализ результатов</small></label><output data-out="rounds"></output><input id="rounds" data-key="rounds" type="range" min="1" max="8" step="1" /></div>
+        <div class="control"><label for="calls">Вызовы инструментов<small>API, поиск, база или shell</small></label><output data-out="calls"></output><input id="calls" data-key="calls" type="range" min="0" max="16" step="1" /></div>
+        <div class="control"><label for="tool">Средний ответ инструмента<small>От запроса до результата</small></label><output data-out="tool"></output><input id="tool" data-key="tool" type="range" min="50" max="6000" step="50" /></div>
+        <div class="control"><label for="parallel">Параллельность<small>Сколько инструментов идут одновременно</small></label><output data-out="parallel"></output><input id="parallel" data-key="parallel" type="range" min="1" max="6" step="1" /></div>
+        <div class="control"><label for="network">Сеть и обвязка<small>На один этап пайплайна</small></label><output data-out="network"></output><input id="network" data-key="network" type="range" min="20" max="1200" step="20" /></div>
+      </section>
+
+      <section class="panel result" aria-live="polite">
+        <div class="total-row"><div><span>Оценка полного запуска</span><div class="total" data-total>0,0 с</div></div><div class="grade" data-grade>—</div></div>
+        <div class="timeline" aria-label="Разбивка задержки"><div class="segment model" data-segment="model"><span>Модель</span></div><div class="segment tools" data-segment="tools"><span>Инструменты</span></div><div class="segment network" data-segment="network"><span>Сеть</span></div></div>
+        <div class="breakdown">
+          <div class="metric" style="--dot:var(--acid)"><i></i><span>Модель</span><strong data-metric="model">—</strong></div>
+          <div class="metric" style="--dot:var(--coral)"><i></i><span>Инструменты</span><strong data-metric="tools">—</strong></div>
+          <div class="metric" style="--dot:var(--blue)"><i></i><span>Сеть</span><strong data-metric="network">—</strong></div>
+        </div>
+        <div class="note"><strong data-note-title>Смотрю на цифры…</strong><p data-note></p></div>
+        <div class="actions"><button type="button" data-share>Скопировать ссылку с параметрами</button><span class="copied" data-copied>Скопировано</span></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const presets = {
+      chat: { ttft:600, speed:65, tokens:260, rounds:1, calls:0, tool:500, parallel:1, network:100 },
+      rag: { ttft:850, speed:48, tokens:380, rounds:2, calls:3, tool:700, parallel:3, network:140 },
+      agent: { ttft:750, speed:70, tokens:300, rounds:3, calls:6, tool:700, parallel:2, network:120 },
+      slow: { ttft:700, speed:75, tokens:240, rounds:3, calls:6, tool:4300, parallel:1, network:220 }
+    };
+    const controls = [...document.querySelectorAll('[data-key]')];
+    const params = new URLSearchParams(location.search);
+    const state = { ...presets.agent };
+    Object.keys(state).forEach((key) => { const value = Number(params.get(key)); if (Number.isFinite(value) && value > 0) state[key] = value; });
+    const format = (seconds) => seconds < 1 ? `${Math.round(seconds * 1000)} мс` : `${seconds.toFixed(seconds >= 10 ? 1 : 2).replace('.', ',')} с`;
+    const output = (key, value) => ({ ttft:`${value} мс`, speed:`${value} т/с`, tokens:`${value} ток.`, rounds:`× ${value}`, calls:String(value), tool:`${value} мс`, parallel:`× ${value}`, network:`${value} мс` })[key];
+
+    function update() {
+      controls.forEach((input) => { state[input.dataset.key] = Number(input.value); document.querySelector(`[data-out="${input.dataset.key}"]`).textContent = output(input.dataset.key, input.value); });
+      const model = state.rounds * (state.ttft / 1000 + state.tokens / state.speed);
+      const toolBatches = state.calls ? Math.ceil(state.calls / Math.min(state.parallel, state.calls)) : 0;
+      const tools = toolBatches * state.tool / 1000;
+      const network = (state.rounds + state.calls) * state.network / 1000;
+      const total = model + tools + network;
+      const values = { model, tools, network };
+      document.querySelector('[data-total]').textContent = format(total);
+      Object.entries(values).forEach(([key, value]) => {
+        document.querySelector(`[data-metric="${key}"]`).textContent = `${format(value)} · ${Math.round(value / total * 100)}%`;
+        document.querySelector(`[data-segment="${key}"]`).style.width = `${value / total * 100}%`;
+      });
+      const grade = total < 5 ? ['быстро','var(--acid)'] : total < 12 ? ['терпимо','var(--blue)'] : total < 25 ? ['долго','var(--coral)'] : ['чайник','var(--coral)'];
+      const gradeNode = document.querySelector('[data-grade]'); gradeNode.textContent = grade[0]; gradeNode.style.color = grade[1];
+      const dominant = Object.entries(values).sort((a,b) => b[1]-a[1])[0][0];
+      const notes = {
+        model: ['Модель забрала большую часть времени', state.rounds > 2 ? 'Сначала проверьте, можно ли убрать один проход или сократить ответ каждого шага.' : 'Попробуйте меньший ответ, более быструю модель или стриминг после первого токена.'],
+        tools: ['Инструменты тормозят сильнее модели', state.parallel === 1 && state.calls > 1 ? 'Проверьте зависимости между вызовами: часть из них, возможно, можно запустить параллельно.' : 'Трассируйте каждый API отдельно и кешируйте ответы, которые редко меняются.'],
+        network: ['Обвязка стала заметной', 'Проверьте количество переходов между сервисами, соединения и лишнюю сериализацию больших контекстов.']
+      };
+      document.querySelector('[data-note-title]').textContent = notes[dominant][0];
+      document.querySelector('[data-note]').textContent = notes[dominant][1];
+    }
+
+    function apply(values) {
+      controls.forEach((input) => { input.value = values[input.dataset.key]; });
+      update();
+    }
+    controls.forEach((input) => input.addEventListener('input', () => { document.querySelectorAll('[data-preset]').forEach((button) => button.classList.remove('active')); update(); }));
+    document.querySelectorAll('[data-preset]').forEach((button) => button.addEventListener('click', () => {
+      document.querySelectorAll('[data-preset]').forEach((item) => item.classList.toggle('active', item === button));
+      apply(presets[button.dataset.preset]);
+    }));
+    document.querySelector('[data-share]').addEventListener('click', async () => {
+      const query = new URLSearchParams(Object.entries(state).map(([key, value]) => [key, String(value)]));
+      const url = `${location.origin}${location.pathname}?${query}`;
+      await navigator.clipboard.writeText(url);
+      const copied = document.querySelector('[data-copied]'); copied.classList.add('show'); setTimeout(() => copied.classList.remove('show'), 1600);
+    });
+    apply(state);
+  </script>
+</body>
+</html>

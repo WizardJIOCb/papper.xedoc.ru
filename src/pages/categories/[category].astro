@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import { visibleArticles, slugify } from '@/lib/articles';
+
+export async function getStaticPaths() {
+  const articles = visibleArticles(await getCollection('articles'));
+  const names = [...new Set(articles.map((article) => article.data.category))];
+  return names.map((name) => ({
+    params: { category: slugify(name) },
+    props: { name, articles: articles.filter((article) => article.data.category === name) },
+  }));
+}
+
+const { name, articles } = Astro.props;
+---
+
+<BaseLayout title={name} description={`Материалы Papper в категории «${name}».`}>
+  <PageIntro eyebrow="Категория" title={name} text={`${articles.length} материал${articles.length === 1 ? '' : 'а'}: от заметок до работающих экспериментов.`} />
+  <section class="shell listing-section"><div class="article-grid">{articles.map((article) => <ArticleCard article={article} />)}</div></section>
+</BaseLayout>

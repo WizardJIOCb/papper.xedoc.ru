@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://papper.xedoc.ru/sitemap-index.xml

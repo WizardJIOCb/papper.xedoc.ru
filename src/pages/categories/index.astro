@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import { visibleArticles, articleHref, slugify } from '@/lib/articles';
+const articles = visibleArticles(await getCollection('articles'));
+const categories = Object.entries(articles.reduce<Record<string, typeof articles>>((acc, article) => {
+  (acc[article.data.category] ??= []).push(article);
+  return acc;
+}, {})).sort((a, b) => b[1].length - a[1].length);
+---
+
+<BaseLayout title="Категории" description="Навигация по категориям материалов Papper.">
+  <PageIntro eyebrow="Навигация" title="Полки с разными отвёртками" text="Категории отвечают за большую тему. Для конкретного инструмента или технологии есть теги." />
+  <section class="shell category-list">
+    {categories.map(([name, items], index) => (
+      <article>
+        <span>0{index + 1}</span>
+        <div><h2><a href={`/categories/${slugify(name)}/`}>{name}</a></h2><p>{items.length} материал{items.length === 1 ? '' : 'а'}</p></div>
+        <ul>{items.slice(0, 3).map((item) => <li><a href={articleHref(item)}>{item.data.title}</a></li>)}</ul>
+        <a class="category-list__arrow" href={`/categories/${slugify(name)}/`} aria-label={`Открыть ${name}`}>↗</a>
+      </article>
+    ))}
+  </section>
+</BaseLayout>

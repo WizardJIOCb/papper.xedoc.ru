@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import { visibleArticles, slugify } from '@/lib/articles';
+
+const articles = visibleArticles(await getCollection('articles'));
+const featured = articles.find((article) => article.data.featured) ?? articles[0];
+const rest = articles.filter((article) => article.id !== featured?.id);
+const categoryCounts = articles.reduce<Record<string, number>>((acc, article) => {
+  acc[article.data.category] = (acc[article.data.category] ?? 0) + 1;
+  return acc;
+}, {});
+---
+
+<BaseLayout>
+  <section class="home-hero shell">
+    <div class="home-hero__kicker"><span>Лаборатория канала</span><a href="https://t.me/losvprode">@losvprode ↗</a></div>
+    <h1>Пост закончился.<br /><em>Эксперимент</em> остался.</h1>
+    <div class="home-hero__bottom">
+      <p>Здесь я выкладываю длинные разборы, код, живые демо и маленькие сервисы, которым тесно внутри Telegram.</p>
+      <a class="round-link" href="/articles/" aria-label="Смотреть материалы">Смотреть<br />материалы <span>↘</span></a>
+    </div>
+  </section>
+
+  {featured && (
+    <section class="shell">
+      <div class="section-heading"><h2>Свежее</h2><span class="eyebrow">из лаборатории</span></div>
+      <div class="article-grid">
+        <ArticleCard article={featured} large />
+        {rest.slice(0, 1).map((article) => <ArticleCard article={article} />)}
+      </div>
+    </section>
+  )}
+
+  <section class="taxonomy shell">
+    <div class="section-heading"><h2>Куда провалиться</h2><a href="/categories/">Все категории →</a></div>
+    <div class="taxonomy__grid">
+      {Object.entries(categoryCounts).map(([category, count], index) => (
+        <a href={`/categories/${slugify(category)}/`}>
+          <span>0{index + 1}</span><strong>{category}</strong><small>{count} материал{count === 1 ? '' : 'а'}</small><b>↗</b>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {rest.length > 1 && (
+    <section class="shell latest-section">
+      <div class="section-heading"><h2>Ещё почитать</h2><a href="/articles/">Архив →</a></div>
+      <div class="article-grid">{rest.slice(1, 4).map((article) => <ArticleCard article={article} />)}</div>
+    </section>
+  )}
+
+  <section class="channel-cta">
+    <div class="shell channel-cta__inner">
+      <span class="eyebrow">короткая версия</span>
+      <h2>Разработка в прямом эфире живёт в Telegram.</h2>
+      <a href="https://t.me/losvprode" target="_blank" rel="noreferrer">Открыть «Лось в проде» <span>↗</span></a>
+    </div>
+  </section>
+</BaseLayout>

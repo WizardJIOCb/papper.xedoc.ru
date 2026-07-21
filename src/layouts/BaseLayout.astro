@@ -1,0 +1,63 @@
+---
+import Header from '@/components/Header.astro';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title = 'Papper — лаборатория «Лося в проде»',
+  description = 'Статьи, рабочие заметки и интерактивные эксперименты о разработке, ИИ и самостоятельном хостинге.',
+  image = '/images/og-default.svg',
+  type = 'website',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const pageTitle = title === 'Papper — лаборатория «Лося в проде»' ? title : `${title} — Papper`;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#10110d" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Papper" href="/rss.xml" />
+    <meta property="og:site_name" content="Papper" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip-link" href="#content">К материалу</a>
+    <Header />
+    <main id="content">
+      <slot />
+    </main>
+    <footer class="site-footer shell">
+      <div>
+        <a class="brand brand--footer" href="/" aria-label="Papper — на главную">
+          <span class="brand__mark">P</span><span>Papper</span>
+        </a>
+        <p>Дополнительные материалы и эксперименты<br />для канала «Лось в проде».</p>
+      </div>
+      <div class="site-footer__links">
+        <a href="https://t.me/losvprode" target="_blank" rel="noreferrer">Telegram ↗</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/about/">О проекте</a>
+      </div>
+      <p class="site-footer__note">Собрано руками, иногда при участии компов.</p>
+    </footer>
+  </body>
+</html>

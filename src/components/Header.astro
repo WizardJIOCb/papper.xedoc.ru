@@ -1,0 +1,42 @@
+---
+const path = Astro.url.pathname;
+const links = [
+  { href: '/articles/', label: 'Статьи' },
+  { href: '/categories/', label: 'Категории' },
+  { href: '/labs/', label: 'Эксперименты' },
+];
+---
+
+<header class="site-header">
+  <div class="shell site-header__inner">
+    <a class="brand" href="/" aria-label="Papper — на главную">
+      <span class="brand__mark">P</span>
+      <span>Papper</span>
+    </a>
+    <nav class="nav" aria-label="Основная навигация" data-nav>
+      {links.map((link) => (
+        <a href={link.href} aria-current={path.startsWith(link.href) ? 'page' : undefined}>{link.label}</a>
+      ))}
+    </nav>
+    <div class="site-header__actions">
+      <a class="search-link" href="/search/" aria-label="Поиск">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <span>Поиск</span>
+      </a>
+      <a class="telegram-link" href="https://t.me/losvprode" target="_blank" rel="noreferrer">Канал ↗</a>
+      <button class="menu-button" type="button" aria-label="Открыть меню" aria-expanded="false" data-menu>
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector('[data-menu]');
+  const nav = document.querySelector('[data-nav]');
+  button?.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!open));
+    nav?.classList.toggle('nav--open', !open);
+  });
+</script>

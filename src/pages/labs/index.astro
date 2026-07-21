@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import { articleHref, visibleArticles } from '@/lib/articles';
+const experiments = visibleArticles(await getCollection('articles')).filter((article) => article.data.kind === 'experiment');
+---
+
+<BaseLayout title="Эксперименты" description="Интерактивные демо и небольшие сервисы лаборатории Papper.">
+  <PageIntro eyebrow="Можно трогать" title="Работающие эксперименты" text="Каждая штука запускается прямо в статье. Статические демо живут рядом с сайтом, сервисы со своим стеком подключаются отдельным маршрутом." />
+  <section class="shell lab-list">
+    {experiments.map((article, index) => (
+      <article style={`--lab-accent:${article.data.accent}`}>
+        <div class="lab-list__number">{String(index + 1).padStart(2, '0')}</div>
+        <div><span class="eyebrow">{article.data.tags.slice(0, 2).join(' · ')}</span><h2>{article.data.title}</h2><p>{article.data.description}</p></div>
+        <a href={articleHref(article)}>Запустить <span>↗</span></a>
+      </article>
+    ))}
+    {experiments.length === 0 && <p class="empty-state">Первый эксперимент ещё собирается.</p>}
+  </section>
+</BaseLayout>

@@ -1,0 +1,31 @@
+---
+import type { Article } from '@/lib/articles';
+import { articleHref, formatDate, readingTime, slugify } from '@/lib/articles';
+
+interface Props {
+  article: Article;
+  large?: boolean;
+}
+
+const { article, large = false } = Astro.props;
+const labels = { article: 'Статья', guide: 'Гайд', experiment: 'Эксперимент' };
+---
+
+<article class:list={['article-card', { 'article-card--large': large }]} style={`--card-accent:${article.data.accent}`}>
+  <a class="article-card__hit" href={articleHref(article)} aria-label={article.data.title}></a>
+  <div class="article-card__topline">
+    <span class="eyebrow">{labels[article.data.kind]}</span>
+    <span>{formatDate(article.data.publishedAt)}</span>
+  </div>
+  <div class="article-card__body">
+    <a class="article-card__category" href={`/categories/${slugify(article.data.category)}/`}>{article.data.category}</a>
+    <h2>{article.data.title}</h2>
+    <p>{article.data.description}</p>
+  </div>
+  <div class="article-card__bottom">
+    <div class="tag-row">
+      {article.data.tags.slice(0, large ? 4 : 3).map((tag) => <span>#{tag}</span>)}
+    </div>
+    <span>{readingTime(article.body)} мин →</span>
+  </div>
+</article>
