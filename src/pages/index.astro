@@ -19,7 +19,10 @@ const categoryCounts = articles.reduce<Record<string, number>>((acc, article) =>
     <h1>Пост закончился.<br /><em>Эксперимент</em> остался.</h1>
     <div class="home-hero__bottom">
       <p>Здесь я выкладываю длинные разборы, код, живые демо и маленькие сервисы, которым тесно внутри Telegram.</p>
-      <a class="round-link" href="/articles/" aria-label="Смотреть материалы">Смотреть<br />материалы <span>↘</span></a>
+      <a class="hero-link" href="/articles/">
+        <span><small>Архив · {articles.length}</small><strong>Все материалы</strong></span>
+        <b aria-hidden="true">↘</b>
+      </a>
     </div>
   </section>
 
