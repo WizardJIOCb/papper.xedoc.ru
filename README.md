@@ -5,6 +5,8 @@
 
 Сайт: [papper.xedoc.ru](https://papper.xedoc.ru)
 
+Счетчик, цели и параметры событий описаны в [ANALYTICS.md](ANALYTICS.md).
+
 ## Локальный запуск
 
 ```bash

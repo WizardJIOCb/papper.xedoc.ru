@@ -1,5 +1,6 @@
 ---
 import Header from '@/components/Header.astro';
+import YandexMetrika from '@/components/YandexMetrika.astro';
 import '@/styles/global.css';
 
 interface Props {
@@ -40,6 +41,7 @@ const pageTitle = title === 'Papper — лаборатория «Лося в п�
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <YandexMetrika />
     <a class="skip-link" href="#content">К материалу</a>
     <Header />
     <main id="content">
