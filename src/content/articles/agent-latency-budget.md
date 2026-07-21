@@ -5,7 +5,7 @@ publishedAt: 2026-07-21
 category: "Эксперименты"
 tags: ["LLM", "агенты", "производительность", "JavaScript"]
 kind: "experiment"
-featured: true
+featured: false
 accent: "#ff7058"
 demo:
   type: "embed"
