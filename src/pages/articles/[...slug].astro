@@ -65,7 +65,7 @@ const kindLabels = { article: 'Статья', guide: 'Гайд', experiment: 'Э
               <a href={article.data.demo.url} target="_blank">На весь экран ↗</a>
             </div>
             {article.data.demo.type === 'embed' ? (
-              <iframe src={article.data.demo.url} title={article.data.demo.label} loading="lazy" allow="clipboard-write" sandbox="allow-scripts allow-same-origin"></iframe>
+              <iframe src={article.data.demo.url} title={article.data.demo.label} allow="clipboard-write" sandbox="allow-scripts allow-same-origin"></iframe>
             ) : (
               <a class="demo-block__link" href={article.data.demo.url} target="_blank">{article.data.demo.label} ↗</a>
             )}
