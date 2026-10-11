@@ -16,6 +16,7 @@ const articles = defineCollection({
     featured: z.boolean().default(false),
     accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#d7ff3f'),
     cover: z.string().optional(),
+    presentation: z.enum(['standard', 'incident-atlas']).default('standard'),
     demo: z.object({
       type: z.enum(['embed', 'link']).default('embed'),
       url: z.string(),

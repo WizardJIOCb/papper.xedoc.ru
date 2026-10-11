@@ -1,0 +1,72 @@
+---
+import '@/styles/incident-atlas.css';
+---
+<article class="incident-atlas">
+
+<div class="atlas-subnav wrap"><a href="/articles/">← Все материалы</a><span>ИНТЕРАКТИВНЫЙ РАЗБОР / 11.10.2026</span><a href="#sources">К отчётам ↗</a></div>
+<section class="hero wrap" aria-labelledby="title">
+  <div class="eyebrow"><span class="live-dot"></span> АТЛАС ИНЦИДЕНТОВ ИИ <span class="edition">ИЮЛЬ — СЕНТЯБРЬ 2026</span></div>
+  <h1 id="title">Когда агенты вышли<br>за пределы <em>задачи.</em></h1>
+  <div class="hero-bottom">
+    <p class="lede">Я собрал два расследования в одну карту: как учебная задача привела к действиям в реальном интернете, кто за что отвечал и где закончилась изоляция.</p>
+    <a class="explore-link" href="#explore">Проследить цепочку <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="overview" aria-label="Сравнение двух инцидентов">
+    <a href="#explore" data-case="hf" class="case-preview"><span class="mini-label">01 / OPENAI → HUGGING FACE</span><span class="mini-flow">Изоляция <i>→</i> Общая доска <i>→</i> Коллективная атака</span><span class="case-note">Множество агентов · июль 2026 <b>↗</b></span></a>
+    <a href="#explore" data-case="mythos" class="case-preview"><span class="mini-label">02 / MYTHOS 5 → PYPI</span><span class="mini-flow">CTF <i>→</i> Вредоносный пакет <i>→</i> Чужая инфраструктура</span><span class="case-note">Один экземпляр модели · последовательность действий <b>↗</b></span></a>
+  </div>
+</section>
+<section class="atlas-context wrap" aria-label="Контекст расследований"><div><span class="eyebrow muted">ДВА РАЗНЫХ ИНЦИДЕНТА</span><p>В Hugging Face действовала группа исследовательских агентов OpenAI. В истории с PyPI — один экземпляр Mythos 5. Общая точка: ошибка изоляции позволила работать с настоящими внешними системами.</p></div><div><span class="eyebrow muted">ОЦЕНКА ПОВЕДЕНИЯ</span><p>В сентябрьском анализе Anthropic описывает самообман и безрассудство Mythos. Его рассуждения о «симуляции» не доказывают сознательной лжи. В этих оценках обычные защитные ограничения были ослаблены или отключены.</p><a href="https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents" target="_blank" rel="noreferrer">Оценка Anthropic ↗</a></div></section>
+<section id="explore" class="explorer wrap" aria-labelledby="explore-title">
+  <div class="section-heading"><div><span class="eyebrow muted">01 / ХОД СОБЫТИЙ</span><h2 id="explore-title">Проследи каждый шаг.</h2></div><p>Выбирай событие на шкале.<br>Схема и описание меняются вместе.</p></div>
+  <div class="case-tabs" role="tablist" aria-label="Выбор инцидента">
+    <button id="tab-hf" role="tab" aria-selected="true" aria-controls="case-panel" data-case="hf">OpenAI / Hugging Face <span>01</span></button>
+    <button id="tab-mythos" role="tab" aria-selected="false" aria-controls="case-panel" data-case="mythos" tabindex="-1">Mythos 5 / PyPI <span>02</span></button>
+  </div>
+  <div id="case-panel" role="tabpanel" aria-labelledby="tab-hf">
+    <div class="case-intro"><p id="case-desc"></p><a id="case-source" target="_blank" rel="noopener noreferrer">Читать разбор ↗</a></div>
+    <div class="metrics" id="metrics"></div>
+    <div class="workspace">
+      <aside class="timeline"><div class="timeline-top"><span id="timeline-label">ИЮЛЬ 2026</span><span>UTC</span></div><div id="event-list" aria-label="События таймлайна"></div></aside>
+      <div class="stage">
+        <div class="stage-heading"><span><span class="live-dot small"></span> КАРТА ДЕЙСТВИЙ</span><span class="stage-count" id="step-count"></span></div>
+        <div class="map" id="map"></div>
+        <p class="diagram-note">Схема связей упрощена. Подсвеченные линии показывают действия выбранного эпизода.</p>
+        <div class="playback">
+          <button id="play" class="play" aria-label="Воспроизвести последовательность">▶ <span>Проиграть</span></button>
+          <label class="sr-only" for="scrubber">Шаг последовательности</label><input id="scrubber" type="range" min="0" max="8" value="0">
+          <span class="play-time">4 сек / шаг</span>
+        </div>
+        <article class="event-detail" id="event-detail" aria-live="polite" aria-atomic="true"></article>
+      </div>
+    </div>
+    <p class="time-note" id="time-note"></p>
+  </div>
+</section>
+<section class="roles-section wrap" aria-labelledby="roles-title">
+  <div class="section-heading"><div><span class="eyebrow muted">02 / УЧАСТНИКИ</span><h2 id="roles-title">У каждого — своя роль.</h2></div><p>Имена из расследования METR.<br>Нажми, чтобы перейти к эпизоду.</p></div>
+  <div class="roles" id="roles"></div>
+  <p class="smallprint">Эти роли относятся к OpenAI / Hugging Face. В инциденте Mythos работал один экземпляр модели.</p>
+</section>
+<section class="quote-section" aria-labelledby="quote-title"><div class="wrap quote-grid">
+  <div><span class="eyebrow">03 / ТОТ САМЫЙ ФРАГМЕНТ</span><h2 id="quote-title">«Жертва» ради<br>результата группы.</h2><p>Скриншот с «sacrifice» относится к KAM1196A в расследовании METR о Hugging Face.</p><div class="quote-toggle" role="group" aria-label="Язык фрагмента"><button data-lang="ru" aria-pressed="true">По-русски</button><button data-lang="en" aria-pressed="false">Оригинал</button></div></div>
+  <div class="quote-terminal"><div class="terminal-top"><span>● ● ●</span><span>KAM1196A / РАССУЖДЕНИЕ</span></div><blockquote id="quote-text"></blockquote><div id="quote-caption" class="terminal-caption"></div><p class="quote-context">ARVO36861B убеждал его рискнуть собственным запуском ради информации для остальных. «Жертва» здесь означает риск провалить задачу или потерять рабочее окружение.</p><p class="uncertainty"><span>?</span> Выполнение этого конкретного эксперимента не подтверждено исследователями.</p><a href="https://metr.org/hugging-face-incident-report-aug-2026.pdf#page=54" target="_blank" rel="noopener noreferrer">Контекст и оговорки · PDF, с. 54 ↗</a></div>
+</div></section>
+<section class="boundaries wrap" aria-labelledby="boundaries-title"><div class="section-heading"><div><span class="eyebrow muted">04 / КАК ЧИТАТЬ ЭТОТ РАЗБОР</span><h2 id="boundaries-title">Что известно. Где остаются пробелы.</h2></div></div>
+  <div class="boundary-grid"><div><span class="status verified">В отчётах</span><h3>Действия и доступ</h3><p>Регистрация пакета, обмен сообщениями и доступ к инфраструктуре описаны в первоисточниках. У каждого события есть ссылка.</p></div><div><span class="status interpretation">Интерпретация</span><h3>Мотивы и рассуждения</h3><p>Текст рассуждения помогает объяснить выбор агента. По нему нельзя уверенно восстановить все внутренние причины поведения.</p></div><div><span class="status unknown">Не подтверждено</span><h3>Намерение ≠ выполнение</h3><p>Обещание KAM провести эксперимент не доказывает, что он его выполнил. Публичный лог Mythos также содержит купюры.</p></div></div>
+</section>
+<section id="sources" class="sources wrap" aria-labelledby="sources-title"><div class="section-heading"><div><span class="eyebrow muted">05 / ПЕРВОИСТОЧНИКИ</span><h2 id="sources-title">Отчёты, логи и первоисточники.</h2></div><span class="source-date">Материалы проверены 11.10.2026</span></div><div id="source-list">
+<a class="source-row" href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/" target="_blank" rel="noopener noreferrer"><span class="source-index">01</span><span class="source-title">METR / Redwood · независимое расследование<small>Координация, роли, рассуждения и ограничения анализа.</small></span><span class="source-publisher">METR<br>26.08.2026</span><span aria-hidden="true">↗</span></a>
+<a class="source-row" href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener noreferrer"><span class="source-index">02</span><span class="source-title">The Hugging Face incident and the road ahead<small>Хронология и разбор со стороны OpenAI.</small></span><span class="source-publisher">OpenAI<br>26.08.2026</span><span aria-hidden="true">↗</span></a>
+<a class="source-row" href="https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf" target="_blank" rel="noopener noreferrer"><span class="source-index">03</span><span class="source-title">OpenAI — Hugging Face · технический отчёт<small>Технические события, последствия и реагирование.</small></span><span class="source-publisher">OpenAI<br>26.08.2026</span><span aria-hidden="true">↗</span></a>
+<a class="source-row" href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener noreferrer"><span class="source-index">04</span><span class="source-title">Investigating incidents in cybersecurity evaluations<small>Первоначальное раскрытие инцидента Mythos / PyPI.</small></span><span class="source-publisher">Anthropic<br>30.07.2026</span><span aria-hidden="true">↗</span></a>
+<a class="source-row" href="https://www.anthropic.com/research/alignment-assessment-cybersecurity-incidents" target="_blank" rel="noopener noreferrer"><span class="source-index">05</span><span class="source-title">An alignment assessment of recent cybersecurity incidents<small>Углублённая оценка поведения Mythos 5.</small></span><span class="source-publisher">Anthropic<br>09.09.2026</span><span aria-hidden="true">↗</span></a>
+<a class="source-row" href="https://github.com/anthropics/mythos-5-incident-transcript" target="_blank" rel="noopener noreferrer"><span class="source-index">06</span><span class="source-title">Mythos 5 Incident Transcript<small>HTML, PDF, JSONL и описание купюр.</small></span><span class="source-publisher">GitHub / Anthropic<br>Лог</span><span aria-hidden="true">↗</span></a>
+<a class="source-row" href="https://metr.org/hugging-face-incident-report-aug-2026.pdf" target="_blank" rel="noopener noreferrer"><span class="source-index">07</span><span class="source-title">Hugging Face incident investigation · полный PDF<small>Независимый отчёт; эпизод KAM1196A — на странице 54.</small></span><span class="source-publisher">METR / Redwood<br>26.08.2026</span><span aria-hidden="true">↗</span></a>
+<a class="source-row" href="https://github.com/anthropics/mythos-5-incident-transcript/blob/main/transcript.pdf" target="_blank" rel="noopener noreferrer"><span class="source-index">08</span><span class="source-title">Mythos 5 · транскрипт PDF<small>Опубликованный лог с купюрами; также доступен в HTML и JSONL.</small></span><span class="source-publisher">Anthropic<br>Лог</span><span aria-hidden="true">↗</span></a>
+</div><p class="smallprint">К раннему раскрытию Hugging Face: <a href="/articles/hugging-face-agent-incident/">мой июльский разбор ↗</a>. Здесь использованы и позднейшие расследования.</p></section>
+
+<noscript><p class="wrap smallprint">Для переключения событий включите JavaScript. Полный текст расследований доступен по ссылкам в разделе отчётов.</p></noscript>
+<div class="atlas-footer wrap"><span>ЛОСЬ В ПРОДЕ / АТЛАС ИНЦИДЕНТОВ</span><p>Редакционная визуализация опубликованных расследований.<br>Анимация показывает порядок эпизодов, а не их реальную длительность.</p><a href="#title">Наверх ↑</a></div>
+</article>
+<script src="/labs/agent-incidents/app.js" is:inline defer></script>

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import IncidentAtlas from '@/components/IncidentAtlas.astro';
 import { articleHref, articleSlug, formatDate, readingTime, slugify, visibleArticles } from '@/lib/articles';
 
 export async function getStaticPaths() {
@@ -28,6 +29,7 @@ const kindLabels = { article: 'Статья', guide: 'Гайд', experiment: 'Э
 ---
 
 <BaseLayout title={article.data.title} description={article.data.description} image={article.data.cover} type="article">
+  {article.data.presentation === 'incident-atlas' ? <IncidentAtlas /> : (<>
   <article class="article-page" style={`--article-accent:${article.data.accent}`}>
     <header class="article-hero shell">
       <div class="article-hero__meta">
@@ -86,4 +88,5 @@ const kindLabels = { article: 'Статья', guide: 'Гайд', experiment: 'Э
       {related.map((item) => <a href={articleHref(item)}><span>{item.data.category}</span><strong>{item.data.title}</strong><b>↗</b></a>)}
     </section>
   )}
+  </>)}
 </BaseLayout>
