@@ -90,3 +90,9 @@ const kindLabels = { article: 'Статья', guide: 'Гайд', experiment: 'Э
   )}
   </>)}
 </BaseLayout>
+
+<script>
+  document.querySelectorAll('.article-content table').forEach((table) => {
+    table.setAttribute('tabindex', '0');
+  });
+</script>
