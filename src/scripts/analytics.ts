@@ -200,7 +200,7 @@ const initAnalytics = () => {
     trackOnce(`content-copy-${contentType}`, 'content_copy', { content_type: contentType });
   });
 
-  const demo = articleContent.querySelector<HTMLElement>('.demo-block');
+  const demo = document.querySelector<HTMLElement>('.article-page .demo-block');
   if (demo && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;

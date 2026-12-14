@@ -1,0 +1,97 @@
+---
+interface Props {
+  url: string;
+  label: string;
+  cover?: string;
+}
+
+const { url, label, cover } = Astro.props;
+---
+
+<section class="demo-block game shell" id="demo" aria-label={label} data-game>
+  <div class="game-tools">
+    <a href={url} target="_blank" rel="noopener">В отдельной вкладке ↗</a>
+    <button type="button" data-expand hidden>На весь экран</button>
+    <button type="button" data-stop hidden>Закрыть игру</button>
+  </div>
+  <a class="game-cover" href={url} data-launch>
+    {cover && <img src={cover} alt="" width="1536" height="864" fetchpriority="high" />}
+    <span>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M3 1 17 9 3 17Z" /></svg>
+      {label}
+    </span>
+  </a>
+  <template>
+    <iframe title={label} src={url} sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>
+  </template>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-game]').forEach((panel) => {
+    const launch = panel.querySelector<HTMLAnchorElement>('[data-launch]')!;
+    const expand = panel.querySelector<HTMLButtonElement>('[data-expand]')!;
+    const stop = panel.querySelector<HTMLButtonElement>('[data-stop]')!;
+    const template = panel.querySelector('template')!;
+
+    launch.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const frame = template.content.querySelector('iframe')!.cloneNode() as HTMLIFrameElement;
+      frame.addEventListener('load', () => frame.focus({ preventScroll: true }), { once: true });
+      launch.hidden = true;
+      stop.hidden = false;
+      expand.hidden = !document.fullscreenEnabled;
+      panel.append(frame);
+      panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+
+    expand.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement === panel) await document.exitFullscreen();
+        else await panel.requestFullscreen();
+      } catch {
+        expand.hidden = true;
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      expand.textContent = document.fullscreenElement === panel ? 'Свернуть' : 'На весь экран';
+      panel.querySelector('iframe')?.focus({ preventScroll: true });
+    });
+    stop.addEventListener('click', () => {
+      if (document.fullscreenElement === panel) void document.exitFullscreen();
+      panel.querySelector('iframe')?.remove();
+      expand.hidden = stop.hidden = true;
+      launch.hidden = false;
+      launch.focus({ preventScroll: true });
+    });
+  });
+</script>
+
+<style>
+  .game.demo-block { width: min(calc(100% - 40px), var(--max)); margin: .5rem auto 0; scroll-margin-top: 82px; }
+  .game [hidden] { display: none; }
+  .game-tools { display: flex; align-items: center; gap: 1.4rem; padding: 0 1.25rem; background: #191b18; color: var(--paper); font-size: .85rem; font-weight: 650; }
+  .game-tools > * { min-height: 46px; display: inline-flex; align-items: center; }
+  .game-tools a { margin-right: auto; color: var(--acid); text-decoration: none; }
+  .game-tools button { background: none; border: 0; color: inherit; padding: 0; cursor: pointer; }
+  .game-tools > :hover { text-decoration: underline; }
+  .game-cover { display: grid; position: relative; aspect-ratio: 2.5; align-items: center; padding: clamp(1rem, 3vw, 2.4rem); text-decoration: none; }
+  .game-cover img, .game-cover::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; }
+  .game-cover::after { content: ''; background: linear-gradient(90deg, #0a110e80, transparent 42%); }
+  .game-cover span { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .75rem; width: fit-content; padding: .85em 1.3em; font-weight: 800; border-radius: 6px; background: var(--acid); color: var(--ink); font-size: clamp(1rem, 2vw, 1.25rem); }
+  .game-cover:hover span, .game-cover:focus-visible span { background: white; }
+  .game :global(iframe) { height: clamp(410px, 100dvh - 150px, 710px); }
+  .game:fullscreen { display: flex; flex-direction: column; width: 100%; height: 100%; margin: 0; border: none; border-radius: 0; }
+  .game:fullscreen :global(iframe) { flex: 1; min-height: 0; }
+  @media (max-width: 760px) {
+    .game.demo-block { width: calc(100% - 28px); }
+    .game-tools { padding: 0 .65rem; font-size: clamp(.65rem, 2.9vw, .82rem); gap: .65rem; }
+    .game-cover { aspect-ratio: 1.22; align-items: end; }
+    .game-cover::after { background: linear-gradient(transparent 54%, #0a110e94); }
+    .game :global(iframe) { height: clamp(530px, 100dvh - 142px, 720px); }
+  }
+  @media (orientation: landscape) and (max-height: 580px) {
+    .game :global(iframe) { height: max(300px, 100dvh - 120px); }
+    .game:fullscreen .game-tools > * { min-height: 34px; }
+  }
+</style>

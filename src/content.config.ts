@@ -18,7 +18,7 @@ const articles = defineCollection({
     cover: z.string().optional(),
     presentation: z.enum(['standard', 'incident-atlas']).default('standard'),
     demo: z.object({
-      type: z.enum(['embed', 'link']).default('embed'),
+      type: z.enum(['embed', 'link', 'game']).default('embed'),
       url: z.string(),
       label: z.string().default('Открыть эксперимент'),
       source: z.url().optional(),

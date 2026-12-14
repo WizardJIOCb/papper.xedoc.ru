@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import GamePlayer from '@/components/GamePlayer.astro';
 import IncidentAtlas from '@/components/IncidentAtlas.astro';
 import { articleHref, articleSlug, formatDate, readingTime, slugify, visibleArticles } from '@/lib/articles';
 
@@ -40,16 +41,25 @@ const kindLabels = { article: 'Статья', guide: 'Гайд', experiment: 'Э
       <p class="article-hero__lead">{article.data.description}</p>
       <div class="article-hero__footer">
         <span>{formatDate(article.data.publishedAt)}</span>
-        <span>{readingTime(article.body)} минут чтения</span>
+        {article.data.demo?.type === 'game' ? (
+          <span>WebGL 2 · Клавиатура или сенсорный экран</span>
+        ) : (
+          <span>{readingTime(article.body)} минут чтения</span>
+        )}
         {article.data.updatedAt && <span>Обновлено {formatDate(article.data.updatedAt)}</span>}
       </div>
     </header>
+
+    {article.data.demo?.type === 'game' && (
+      <GamePlayer url={article.data.demo.url} label={article.data.demo.label} cover={article.data.cover} />
+    )}
 
     <div class="article-layout shell">
       <aside class="article-aside">
         {headings.length > 1 && (
           <nav aria-label="Содержание">
             <strong>На странице</strong>
+            {article.data.demo?.type === 'game' && <a href="#demo">{article.data.demo.label}</a>}
             {headings.filter((heading) => heading.depth <= 3).map((heading) => <a class:list={{ nested: heading.depth === 3 }} href={`#${heading.slug}`}>{heading.text}</a>)}
           </nav>
         )}
@@ -59,7 +69,7 @@ const kindLabels = { article: 'Статья', guide: 'Гайд', experiment: 'Э
       <div class="article-content">
         <Content />
 
-        {article.data.demo && (
+        {article.data.demo && article.data.demo.type !== 'game' && (
           <section class="demo-block" id="demo">
             <div class="demo-block__bar">
               <div><span></span><span></span><span></span></div>
