@@ -1,0 +1,8 @@
+KayKit assets by Kay Lousberg, released under CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+KayKit Character Pack: Adventures (Mage, Knight, Rogue, Rogue Hooded, Barbarian)
+https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+KayKit Character Pack: Skeletons (Skeleton Minion, Skeleton Warrior, Skeleton Mage)
+https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0
+This web build loads glTF models with external textures and only the animation clips used by the game.

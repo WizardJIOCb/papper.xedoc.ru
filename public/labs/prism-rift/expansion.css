@@ -1,0 +1,63 @@
+#quartermaster{position:absolute;right:2%;bottom:2.7%;width:219px;pointer-events:auto;transform-origin:bottom right;transform:scale(var(--scale))}
+#shop-toggle{width:100%;display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;gap:8px;padding:10px 12px;border:1px solid #c7a86c;border-radius:8px;background:linear-gradient(125deg,#2c3b4b,#121e2c);box-shadow:0 6px 24px #0008;color:#ffe4ad}
+#shop-toggle:hover,#shop-toggle:focus-visible{border-color:#ffe8ab;background:#3a4651}
+#shop-toggle i{font-style:normal;font-size:23px;color:#ffca67}#shop-toggle span{font:600 19px Georgia;letter-spacing:.3px}#shop-toggle small{display:block;color:#aabed0;font:10px "Segoe UI";margin-top:4px}#shop-toggle b{font-size:17px}
+#inventory{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:6px;min-height:23px;color:#edd09d}#inventory span{border:1px solid #937d62;background:#10202e;border-radius:4px;line-height:20px;min-width:22px;text-align:center}#inventory .slots{color:#b4cbd7;padding:0 4px;font-size:11px}
+.feature-overlay{pointer-events:auto;position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:#020b14b8;backdrop-filter:blur(7px);padding:16px}
+.feature-overlay[hidden]{display:none}
+.feature-overlay section{width:min(850px,96vw);max-height:92vh;overflow:auto;background:radial-gradient(ellipse at 84% 0%,#233d4d,#101c2a 64%);border:1px solid #c5a471;border-radius:14px;box-shadow:0 20px 70px #000b;padding:22px 24px 18px}
+.feature-overlay section>header{display:flex;gap:16px;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid #c4a47140;padding-bottom:14px}
+.feature-overlay section>header>div{flex:1}
+.feature-overlay small{font-size:10px;font-weight:650;letter-spacing:1.9px;color:#8eb1be}
+.feature-overlay h2{color:#ffe5b6;font:650 clamp(25px,4vw,36px) Georgia;letter-spacing:.7px;margin:3px 0}
+.overlay-close{height:36px;width:36px;font:26px/30px system-ui;border:1px solid #92aeb470;border-radius:50%;color:#e5f4f6;flex:none}
+.overlay-close:hover{background:#324a59}.bank{color:#ffd579;font-size:17px}
+#item-grid,#hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.item-card{display:grid;grid-template-columns:30px 1fr auto;align-items:center;text-align:left;gap:9px;min-height:56px;padding:7px 9px;border:1px solid #748f9a60;border-radius:7px;background:#1a2e3b;color:#eff8ff}
+.item-card:not(:disabled):hover,.item-card:not(:disabled):focus-visible{border-color:#ffdc86;background:#284655}
+.item-card i{font:normal 20px/27px Georgia;text-align:center;color:#ffda8b;background:#223746;border-radius:5px;border:1px solid #d5b87570}
+.item-card>div{display:grid;gap:1px}.item-card>div span{color:#a7e8d7;font-size:11px}.item-card small{letter-spacing:0;color:#a7bac8;font-weight:400;font-size:10px}.item-card>b{color:#ffdc86;white-space:nowrap}.item-card em{font-style:normal;opacity:.8}
+.item-card:disabled{opacity:.55;cursor:default}.item-card.owned{opacity:.86;border-color:#76cfb385}.item-card.owned>b{color:#a4efd5;font-size:11px}
+.feature-overlay footer{display:flex;justify-content:space-between;align-items:center;gap:9px;color:#a8becb;font-size:12px;padding-top:13px;margin-top:14px;border-top:1px solid #c4a47140}.feature-overlay footer b{color:#edd3a3}
+#hero-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.hero-card{text-align:left;display:flex;flex-direction:column;gap:5px;min-height:141px;padding:11px 12px;color:#e5f4f7;border:1px solid #718a9660;border-radius:8px;background:linear-gradient(135deg,#203e4a,#142535);min-width:0}
+.hero-card:hover,.hero-card[aria-pressed=true]{border-color:var(--hero,#69e7cd)}.hero-card[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--hero,#69e7cd),0 0 14px #61e7d631}.hero-card strong{font:650 20px Georgia;color:#ffe6bb}.hero-card i{color:var(--hero,#7ce8cd);font:800 21px Georgia}.hero-card small{letter-spacing:.5px;color:var(--hero,#7ce8cd)}.hero-card span{font-size:12px;color:#b1c8d4}.hero-card em{font-size:11px;line-height:1.35;color:#dcf2f5;font-style:normal}
+#start-roster{border:1px solid #c4a876;border-radius:6px;background:#edd39b;color:#132436;font-weight:700;padding:8px 13px}#start-roster:hover{background:#ffdf92}
+@media(max-width:680px){#quartermaster{width:170px;bottom:2%;z-index:4}#shop-toggle span{font-size:16px}.feature-overlay section{padding:10px 12px}.feature-overlay section>header{margin-bottom:8px;padding-bottom:6px}.item-card small{display:none}.item-card{grid-template-columns:22px 1fr auto;gap:5px;min-height:42px;padding:4px}.item-card i{font-size:14px;line-height:22px}.item-card strong{font-size:11px}#hero-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#attack-toggle{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:5px;text-align:left;background:#102433ef;border:1px solid #6f9ca17c;border-radius:6px;color:#c3e9e9;font-size:12px;padding:5px 8px}#attack-toggle:hover,#attack-toggle[aria-pressed=true]{border-color:#ffbe72;color:#ffe4ae;background:#40364a}#attack-toggle kbd{font-weight:700;color:#e3c88e;border-color:#938163}
+
+/* Keep the shop clear of the skill bar on narrow screens. */
+#dodge.aiming{color:#ffe8b7;border-color:#ffc673;background:#52370f}
+#modal{z-index:65}
+.feature-overlay{padding:min(16px,2vw)}
+.feature-overlay section{min-width:0}
+@media(max-width:680px){
+  #quartermaster{bottom:calc(3% + 74px);right:2%;transform:scale(.68)}
+  #deck{left:50%;transform:translateX(-50%) scale(.48)}
+  #tools{top:7%;transform:scale(.72)}
+  #score{left:50%;transform:translateX(-50%) scale(.54)}
+  #start{bottom:calc(3% + 172px)}
+  #dodge{left:3%;bottom:calc(3% + 75px);transform:none;padding:9px 12px}
+  #notice{font-size:21px;top:15%}
+  #minimap{bottom:calc(3% + 117px)}
+  #hero-grid{gap:6px}
+  .hero-card{padding:9px;min-height:110px}
+  .feature-overlay footer{position:sticky;bottom:-10px;background:#10202e;padding:9px 0;margin-top:8px}
+  .feature-overlay footer span{font-size:11px}
+  .card footer{flex-wrap:wrap}
+}
+@media(max-width:355px){#deck{transform:translateX(-50%) scale(.41)}}
+@media(pointer:coarse){
+  button{touch-action:manipulation}
+  #world{touch-action:none}
+  #dodge{min-height:36px;font-size:13px}
+  .feature-overlay section{overscroll-behavior:contain}
+}
+@media(max-width:470px){
+  #hero-grid .hero-card em{display:none}
+  #hero-grid .hero-card{gap:3px}
+  #roster-title{font-size:21px}
+}
+@media(pointer:coarse) and (min-width:681px){
+  #dodge{transform:translateX(-50%);padding:7px 18px}
+  #start{bottom:calc(3% + 120px * var(--scale) + 35px)}
+}
