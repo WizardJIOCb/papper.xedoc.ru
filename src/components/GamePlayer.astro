@@ -22,7 +22,7 @@ const { url, label, cover } = Astro.props;
     </span>
   </a>
   <template>
-    <iframe title={label} src={url} sandbox="allow-scripts allow-same-origin" allowfullscreen></iframe>
+    <iframe title={label} src={url} sandbox={url === "/labs/shift/" ? "allow-scripts allow-same-origin allow-pointer-lock" : "allow-scripts allow-same-origin"} allowfullscreen></iframe>
   </template>
 </section>
 
